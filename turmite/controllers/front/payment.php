@@ -121,7 +121,7 @@ class TurmitePaymentModuleFrontController extends ModuleFrontController
                 'id_order' => (int) $order->id,
                 'key' => $order->secure_key,
             ]),
-            'cancel_url' => $link->getModuleLink($this->module->name, 'cancel', ['id_order' => (int) $order->id], true),
+            'cancel_url' => $link->getModuleLink($this->module->name, 'cancel', ['id_order' => (int) $order->id, 'key' => $order->secure_key], true),
         ]);
     }
 

@@ -77,6 +77,10 @@ final class Decision
             return new self($wasPaid || $state === self::STATE_HOLD ? self::NONE : self::HOLD, 'mismatch', $mismatch);
         }
 
+        if (in_array($payment->status, ['waiting', 'confirming', 'confirmed'], true)) {
+            return new self(self::NONE);
+        }
+
         // Turmite repeats a failed IPN for two days, so an old status can arrive after a newer one.
         if (isset($seen[$payment->id]) && strcmp($payment->updatedAt, $seen[$payment->id]) < 0) {
             return new self(self::NONE, 'late');

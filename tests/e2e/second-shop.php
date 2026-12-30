@@ -1,6 +1,8 @@
 <?php
 /**
  * Runs in the shop container. Makes a second shop at /two/ with its own IPN secret.
+ *
+ * Run it two times: PrestaShop reads at the start of the process if multistore is on, and only then saves a setting for one shop.
  */
 require '/var/www/html/config/config.inc.php';
 
@@ -25,6 +27,9 @@ if ($id === 0) {
     $url->main = true;
     $url->active = true;
     $url->add();
+}
+if (!Shop::isFeatureActive()) {
+    exit;
 }
 Shop::setContext(Shop::CONTEXT_SHOP, $id);
 Module::getInstanceByName('turmite')->enable();

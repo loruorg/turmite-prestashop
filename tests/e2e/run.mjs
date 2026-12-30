@@ -297,8 +297,10 @@ const tests = {
     equal(await ipn({ ...current, payment_status: 'expired' }), 200, 'the second coin expires');
     equal(state(o.id), CANCELED, 'state');
     equal(stock(), before + 1, 'stock');
-    await page.goto(`${shop}/index.php?fc=module&module=turmite&controller=cancel&id_order=${o.id}`);
-    await page.waitForURL(/order/);
+    const cancelUrl = `${shop}/index.php?fc=module&module=turmite&controller=cancel&id_order=${o.id}`;
+    await page.goto(cancelUrl);
+    assert(!(await page.locator('body').innerText()).includes('You can place the order again.'), 'the link needs the key');
+    await page.goto(`${cancelUrl}&key=${sql(`select secure_key from ps_orders where id_order=${o.id}`)}`);
     assert((await page.locator('body').innerText()).includes('You can place the order again.'), 'the cart is back');
     equal(await ipn({ ...current, payment_status: 'finished', updated_at: new Date().toISOString() }), 200, 'late payment');
     equal(state(o.id), PAID, 'state after the late payment');
@@ -385,6 +387,7 @@ const tests = {
     const o = await order();
     const php = (...args) => run('docker', 'exec', '-u', 'www-data', `${name}-${version}`, 'php', '-d', 'memory_limit=-1', ...args);
     run('docker', 'cp', '-q', join(here, 'second-shop.php'), `${name}-${version}:/tmp/second-shop.php`);
+    php('/tmp/second-shop.php');
     const second = php('/tmp/second-shop.php').split('\n').at(-1);
     try {
       const url = `${shop}/two/module/turmite/ipn`;

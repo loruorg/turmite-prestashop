@@ -30,6 +30,7 @@ class TurmiteCancelModuleFrontController extends ModuleFrontController
         if (Validate::isLoadedObject($order)
             && $order->module === $this->module->name
             && (int) $order->id_customer === (int) $this->context->customer->id
+            && hash_equals((string) $order->secure_key, (string) Tools::getValue('key'))
             && !$order->hasBeenPaid()
         ) {
             // The order holds the stock, so cancel it before the products go into a new cart.
