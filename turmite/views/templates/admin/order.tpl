@@ -29,7 +29,7 @@
               <th>{l s='Payment ID' d='Modules.Turmite.Admin'}</th>
               <th>{l s='Status' d='Admin.Global'}</th>
               <th>{l s='Received' d='Modules.Turmite.Admin'}</th>
-              <th>{l s='Note' d='Modules.Turmite.Admin'}</th>
+              <th style="min-width: 12rem;">{l s='Note' d='Modules.Turmite.Admin'}</th>
             </tr>
           </thead>
           <tbody>
