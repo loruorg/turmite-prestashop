@@ -1,0 +1,12 @@
+# Run it with tests/phpstan.sh, which starts it in the PrestaShop images.
+parameters:
+    level: 5
+    paths:
+        - turmite
+    bootstrapFiles:
+        - tests/phpstan-bootstrap.php
+    dynamicConstantNames:
+        - _PS_VERSION_
+    ignoreErrors:
+        # PrestaShop cookies have a magic setter without a type.
+        - '#Access to an undefined property Cookie::\$id_cart#'

@@ -1,0 +1,24 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: The tag must match the module version
+        run: |
+          for version in "$(sed -n "s/.*this->version = '\(.*\)';/\1/p" turmite/turmite.php)" \
+            "$(sed -n 's/.*<version><!\[CDATA\[\(.*\)\]\]><\/version>/\1/p' turmite/config.xml)"; do
+            [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "The module has version $version, the tag is $GITHUB_REF_NAME." >&2; exit 1; }
+          done
+      - run: ./build.sh
+      - run: gh release create "$GITHUB_REF_NAME" dist/turmite.zip --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
