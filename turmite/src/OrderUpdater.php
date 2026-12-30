@@ -41,6 +41,21 @@ final class OrderUpdater
         return true;
     }
 
+    /**
+     * Cancels the orders of a cart that still wait for the payment. A payment that arrives later makes them paid.
+     */
+    public static function cancel(int $idCart): void
+    {
+        Store::locked($idCart, static function () use ($idCart): void {
+            foreach (Store::getOrderIds($idCart) as $idOrder) {
+                $order = new \Order($idOrder);
+                if (self::state($order) === Decision::STATE_WAITING) {
+                    $order->setCurrentState((int) \Configuration::get('PS_OS_CANCELED'));
+                }
+            }
+        });
+    }
+
     private function applyLocked(Payment $payment, int $idCart): void
     {
         // PrestaShop caches loaded objects, so load the orders only inside the lock.
@@ -82,7 +97,7 @@ final class OrderUpdater
             self::total($first),
             (new \Currency((int) $first->id_currency))->iso_code,
             array_column(Store::getInvoices((int) $first->id_cart), 'invoice_id'),
-            $this->state($first),
+            self::state($first),
             $unpaid === [],
             Store::hasTransaction($first->reference, $payment->id),
             $seen
@@ -97,7 +112,7 @@ final class OrderUpdater
         return number_format($order->getOrdersTotalPaid(), (int) (new \Currency((int) $order->id_currency))->precision, '.', '');
     }
 
-    private function state(\Order $order): string
+    private static function state(\Order $order): string
     {
         return match ((int) $order->current_state) {
             (int) \Configuration::getGlobalValue(\Turmite::CONFIG_STATE_WAITING) => Decision::STATE_WAITING,

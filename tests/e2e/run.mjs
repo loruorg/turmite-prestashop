@@ -87,6 +87,8 @@ async function checkout(...products) {
 }
 
 async function pay() {
+  // The checkout script of the theme must be ready before it sees the click.
+  await page.waitForLoadState('load');
   await page.locator('input[data-module-name=turmite]').check({ force: true });
   await page.locator('#conditions-to-approve input').check({ force: true });
   await shot('checkout');
@@ -303,6 +305,21 @@ const tests = {
     equal(await ipn({ ...current, payment_status: 'partially_paid', updated_at: '2020-01-01T00:00:00.000Z' }), 200, 'an old update');
     equal(state(o.id), PAID, 'state after an old update');
     equal(stock(), before, 'stock after the late payment');
+  },
+
+  async 'back to the shop without a payment'() {
+    // No other test buys this product, so the stock count is exact.
+    const stock = () => Number(sql('select quantity from ps_stock_available where id_product=6 and id_product_attribute=0'));
+    const before = stock();
+    const o = await order(6);
+    equal(stock(), before - 1, 'stock of the order');
+    await page.getByRole('link', { name: /return to/i }).click();
+    await page.waitForURL(`${shop}/**`);
+    assert((await page.locator('body').innerText()).includes('You can place the order again.'), 'the cart is back');
+    equal(state(o.id), CANCELED, 'state');
+    equal(stock(), before, 'stock after the return');
+    equal(await ipn(payment(o, 'finished')), 200, 'late payment');
+    equal(state(o.id), PAID, 'state after the late payment');
   },
 
   async 'refused IPNs'() {
