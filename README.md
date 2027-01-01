@@ -14,7 +14,7 @@ The module holds no keys and no funds. It sends requests only to your Turmite se
 
 ## Install
 
-1. Download `turmite.zip` from the [latest release](https://github.com/loruorg/turmite-prestashop/releases).
+1. Download `turmite.zip` from the [latest release](https://github.com/turmitehq/turmite-prestashop/releases).
 2. In the back office, open Modules > Module Manager > Upload a module and select the zip.
 3. Click Configure and fill in the settings.
 
@@ -53,4 +53,4 @@ Connect the shop to a Turmite server with `TURMITE_MODE=testnet` and pay an orde
 
 ## License
 
-[MIT](LICENSE). The source of the server is in [loruorg/turmite](https://github.com/loruorg/turmite).
+[MIT](LICENSE). The source of the server is in [turmitehq/turmite](https://github.com/turmitehq/turmite).
